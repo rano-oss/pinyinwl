@@ -18,7 +18,7 @@
 //! | Choose char from phrase | on (`[`/`]`) | — | on | 以词定字 |
 //! | Learning / forget word | on / Ctrl+7 | dynamic-adjust | Learning / Ctrl+7 | frequency adjust |
 //! | Emoji / English | on | on | on | on |
-//! | Sentences in bar | on (Best UX) | via sentence API | n-best sentences | composed |
+//! | Sentences in bar | on + n-best 2 (Best UX) | via sentence API | n-best 1–3 | composed |
 //!
 //! \* fcitx enables Prediction on Android/iOS only.
 //!
@@ -86,6 +86,10 @@ pub struct PinyinConfig {
     pub default_fullwidth: bool,
     pub auto_commit_single: bool,
     pub select_keys: String,
+    /// Full-coverage composed sentences in the candidate bar (fcitx n-best).
+    /// Clamped to `1..=3`. Default `2`.
+    #[serde(default = "default_composed_sentence_count")]
+    pub composed_sentence_count: usize,
 
     // -- Pinyin behavior --
     pub pinyin_incomplete: bool,
@@ -186,6 +190,10 @@ fn default_true() -> bool {
     true
 }
 
+fn default_composed_sentence_count() -> usize {
+    2
+}
+
 fn default_switch_im() -> String {
     "Clear".into()
 }
@@ -205,6 +213,7 @@ impl Default for PinyinConfig {
             default_fullwidth: false,
             auto_commit_single: false,
             select_keys: "123456789".to_string(),
+            composed_sentence_count: default_composed_sentence_count(),
 
             pinyin_incomplete: true,
             sort_by_pinyin_length: false,
@@ -310,6 +319,7 @@ pub enum Msg {
     ToggleAutoCommitSingle(bool),
     SetSelectKeys(String),
     SetCandidatesPerPage(usize),
+    SetComposedSentenceCount(usize),
     // Behavior
     TogglePinyinIncomplete(bool),
     ToggleSortByPinyinLength(bool),
@@ -489,6 +499,9 @@ pub fn apply_msg(config: &mut PinyinConfig, msg: Msg) -> Option<String> {
         Msg::ToggleAutoCommitSingle(v) => config.auto_commit_single = v,
         Msg::SetSelectKeys(k) => config.select_keys = k,
         Msg::SetCandidatesPerPage(n) => config.candidates_per_page = n,
+        Msg::SetComposedSentenceCount(n) => {
+            config.composed_sentence_count = n.clamp(1, 3);
+        }
         Msg::TogglePinyinIncomplete(v) => config.pinyin_incomplete = v,
         Msg::ToggleSortByPinyinLength(v) => config.sort_by_pinyin_length = v,
         Msg::ToggleAutoSuggestion(v) => config.auto_suggestion = v,
@@ -594,6 +607,7 @@ fn build_settings_view(
     phrase_draft: &str,
 ) -> Element<'static, Msg> {
     let candidates = config.candidates_per_page.clamp(5, 10);
+    let sentence_nbest = config.composed_sentence_count.clamp(1, 3);
 
     let general_section: Element<'static, Msg> = settings::section()
         .title("General")
@@ -609,6 +623,13 @@ fn build_settings_view(
             format!("Candidates per page ({candidates})"),
             widget::slider(5.0..=10.0, candidates as f32, |v| {
                 Msg::SetCandidatesPerPage(v.round() as usize)
+            })
+            .width(Length::Fixed(200.0)),
+        ))
+        .add(settings::item(
+            format!("Number of sentences ({sentence_nbest})"),
+            widget::slider(1.0..=3.0, sentence_nbest as f32, |v| {
+                Msg::SetComposedSentenceCount(v.round() as usize)
             })
             .width(Length::Fixed(200.0)),
         ))

@@ -476,6 +476,7 @@ pub fn editor_options_from_config(c: &PinyinConfig, english: bool) -> EditorOpti
     opts.sort_by_pinyin_length = c.sort_by_pinyin_length;
     opts.double_pinyin_scheme = c.double_pinyin_scheme.clone();
     opts.emit_composed_sentences = true;
+    opts.composed_sentence_count = c.composed_sentence_count.clamp(1, 3);
     opts.candidate_rank_mode = CandidateRankMode::MatchedSpanThenScore;
     opts.fuzzy = build_fuzzy_rules(c);
     opts.incomplete_penalty = if c.pinyin_incomplete {
