@@ -3041,9 +3041,9 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libpinyin"
-version = "0.4.2"
+version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd9ad36e7e14da823d0aee4bb485d24d46d0536c42886f4c44c0a6caa3e85a3"
+checksum = "4b59e374dff675bbcd9adc59cbca58bc4986f991c2c668615a0ebd8aee342889"
 dependencies = [
  "fst",
  "log",
